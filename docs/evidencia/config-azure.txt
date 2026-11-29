@@ -1,0 +1,22 @@
+﻿> az webapp show (configuracion de seguridad)
+{
+  "clientAffinity": false,
+  "httpsOnly": true,
+  "url": "depeerre-kenai.azurewebsites.net"
+}
+{
+  "ftpsState": "Disabled",
+  "http20": true,
+  "linuxFxVersion": "NODE|24-lts",
+  "minTlsVersion": "1.2"
+}
+
+> Variables de entorno (solo los nombres, los valores quedan ocultos en Azure)
+NODE_ENV
+DB_CLIENT
+SQLITE_PATH
+JWT_EXPIRES_IN
+JWT_SECRET
+SEED_ADMIN_PASSWORD
+SCM_DO_BUILD_DURING_DEPLOYMENT
+WEBSITES_ENABLE_APP_SERVICE_STORAGE

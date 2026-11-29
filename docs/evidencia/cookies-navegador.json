@@ -1,0 +1,13 @@
+[
+  {
+    "name": "depeerre_sesion",
+    "value": "eyJhbGciOiJI...(cortado)",
+    "domain": "depeerre-kenai.azurewebsites.net",
+    "path": "/",
+    "httpOnly": true,
+    "secure": true,
+    "sameSite": "Strict",
+    "expires": "2026-11-29T23:48:49.516Z"
+  }
+]
+// document.cookie desde JavaScript = ""

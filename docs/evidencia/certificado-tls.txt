@@ -1,0 +1,6 @@
+﻿> Certificado TLS de https://depeerre-kenai.azurewebsites.net
+Protocolo: Tls13
+Cifrado: Aes256 256 bits
+Emitido para: CN=*.azurewebsites.net, O=Microsoft Corporation, L=Redmond, S=WA, C=US
+Emitido por: CN=Microsoft TLS G2 RSA CA OCSP 16, O=Microsoft Corporation, C=US
+Valido desde: 2026-10-14  hasta: 2027-01-22

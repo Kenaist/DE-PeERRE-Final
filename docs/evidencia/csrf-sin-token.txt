@@ -1,0 +1,2 @@
+POST /api/destinos con la cookie de admin pero sin X-CSRF-Token:
+403 {"ok":false,"error":"Token CSRF invalido o ausente."}
