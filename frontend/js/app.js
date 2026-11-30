@@ -1104,6 +1104,13 @@ $(function () {
 
     // Arranque
     $('#anio-actual').text(new Date().getFullYear());
+
+    // En el pie digo si la conexion va cifrada (en Azure siempre es https)
+    if (location.protocol === 'https:') {
+        $('#estado-conexion').addClass('segura').text('Conexión segura (HTTPS) ' + location.origin);
+    } else {
+        $('#estado-conexion').text('Conexión local sin cifrar (http). La página publicada usa HTTPS.');
+    }
     pintarNavSesion();
     revisarApi();
     $(window).on('hashchange', router);

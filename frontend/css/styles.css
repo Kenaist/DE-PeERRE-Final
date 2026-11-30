@@ -1054,6 +1054,15 @@ h1, h2, h3 {
     margin: 0.2rem 0;
 }
 
+.estado-conexion {
+    font-size: 0.8rem;
+    color: #cccccc;
+}
+
+.estado-conexion.segura {
+    color: #7cd67c;
+}
+
 /* Movil */
 @media (max-width: 768px) {
     .main-header {
