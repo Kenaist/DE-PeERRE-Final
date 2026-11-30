@@ -101,9 +101,18 @@ app.use('/api/usuarios', usuariosRoutes);
 
 // El mismo servidor entrega el front-end (carpeta frontend). Asi la pagina y la
 // API quedan en el mismo dominio con un solo certificado HTTPS.
+// El HTML, CSS y JS se revisan en cada visita (si no cambiaron el servidor responde
+// 304 y no se vuelven a bajar), asi nadie se queda con una version vieja despues de
+// publicar cambios. Las fotos si se guardan un dia en el navegador.
 app.use(express.static(path.join(__dirname, '..', '..', 'frontend'), {
-  maxAge: config.produccion ? '1h' : 0,
   dotfiles: 'deny',
+  setHeaders: (res, archivo) => {
+    if (/\.(jpe?g|png|webp|svg|ico)$/i.test(archivo)) {
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+    } else {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  },
 }));
 
 // 404 y manejo de errores (van al final).
