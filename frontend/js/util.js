@@ -116,7 +116,7 @@ const Sesion = {
         const datos = {
             csrf: resp.csrfToken,
             expira: resp.expira,
-            usuario: { nombre: resp.usuario.nombre, rol: resp.usuario.rol }
+            usuario: { id: resp.usuario.id, nombre: resp.usuario.nombre, rol: resp.usuario.rol }
         };
         sessionStorage.setItem(this.CLAVE, JSON.stringify(datos));
     },
@@ -141,6 +141,11 @@ const Sesion = {
 
     estaLogueado() {
         return this.obtener() !== null;
+    },
+
+    idUsuario() {
+        const s = this.obtener();
+        return s ? Number(s.usuario.id) : 0;
     },
 
     esAdmin() {

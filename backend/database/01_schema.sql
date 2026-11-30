@@ -88,6 +88,7 @@ CREATE TABLE dbo.Resenas (
     fecha      DATETIME2      NOT NULL CONSTRAINT DF_Resenas_fecha DEFAULT (SYSDATETIME()),
     CONSTRAINT PK_Resenas          PRIMARY KEY (id_resena),
     CONSTRAINT CK_Resenas_rating   CHECK (rating BETWEEN 1 AND 5),
+    CONSTRAINT UQ_Resenas_usuario_destino UNIQUE (id_usuario, id_destino),
     CONSTRAINT FK_Resenas_Usuarios FOREIGN KEY (id_usuario)
         REFERENCES dbo.Usuarios (id_usuario) ON DELETE NO ACTION,
     CONSTRAINT FK_Resenas_Destinos FOREIGN KEY (id_destino)

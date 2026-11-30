@@ -443,68 +443,93 @@ $(function () {
         });
 
         cargarResenas(id, idDestino);
-        pintarFormResena(id, idDestino);
     }
 
+    // Lista de resenas del destino. Cada persona puede tener una sola resena por
+    // lugar; la suya sale marcada con (tú) y con botones para editarla o borrarla.
     async function cargarResenas(id, idDestino) {
         const $zona = $('#zona-resenas').html(htmlCargando('Cargando reseñas...'));
         try {
             const resp = await Api.get('/resenas?destino=' + idDestino);
             if (!sigueActiva(id)) return;
 
+            const yo = Sesion.idUsuario();
+            const mia = resp.data.find((r) => Number(r.id_usuario) === yo) || null;
+
             if (resp.data.length === 0) {
                 $zona.html(htmlVacio('Este destino todavía no tiene reseñas.'));
+                pintarFormResena(id, idDestino, null);
                 return;
             }
 
             const admin = Sesion.esAdmin();
             const promedio = resp.data.reduce((suma, r) => suma + Number(r.rating), 0) / resp.data.length;
-            const items = resp.data.map((r) => `
-                <li class="resena">
+            const items = resp.data.map((r) => {
+                const esMia = mia && r.id_resena === mia.id_resena;
+                let botones = '';
+                if (esMia) {
+                    botones = `<button type="button" class="btn-editar-resena">Editar</button>
+                               <button type="button" class="btn-borrar-resena" data-id="${idSeguro(r.id_resena)}" data-usuario="tu">Borrar</button>`;
+                } else if (admin) {
+                    botones = `<button type="button" class="btn-borrar-resena" data-id="${idSeguro(r.id_resena)}"
+                                   data-usuario="${escapar(r.usuario)}">Eliminar</button>`;
+                }
+                return `
+                <li class="resena ${esMia ? 'resena-mia' : ''}">
                     <div class="resena-cabeza">
-                        <strong>${escapar(r.usuario)}</strong>
+                        <strong>${escapar(r.usuario)}${esMia ? ' (tú)' : ''}</strong>
                         <span class="estrellas" aria-label="${Number(r.rating)} de 5 estrellas">${estrellas(r.rating)}</span>
                     </div>
                     ${r.comentario ? `<p>${escapar(r.comentario)}</p>` : ''}
                     <div class="resena-pie">
                         <p class="texto-suave">${escapar(formatearFecha(r.fecha))}</p>
-                        ${admin ? `<button type="button" class="btn-borrar-resena" data-id="${idSeguro(r.id_resena)}"
-                            data-usuario="${escapar(r.usuario)}">Eliminar</button>` : ''}
+                        <div class="resena-botones">${botones}</div>
                     </div>
-                </li>`).join('');
+                </li>`;
+            }).join('');
 
             $zona.html(`
                 <p class="promedio"><span class="estrellas">${estrellas(promedio)}</span>
                    ${promedio.toFixed(1)} de 5 (${resp.data.length} ${resp.data.length === 1 ? 'reseña' : 'reseñas'})</p>
                 <ul class="lista-resenas">${items}</ul>`);
 
-            // Admin: borrar una resena (moderar comentarios)
+            // Borrar la mia, o el admin borra la de otra persona
             $zona.find('.btn-borrar-resena').on('click', async function () {
                 const $btn = $(this);
-                const ok = await confirmar(
-                    'Eliminar reseña',
-                    `¿Seguro que quieres eliminar la reseña de ${$btn.attr('data-usuario')}? Esto no se puede deshacer.`,
-                    'Sí, eliminar'
-                );
+                const deQuien = $btn.attr('data-usuario') === 'tu' ? 'tu reseña' : `la reseña de ${$btn.attr('data-usuario')}`;
+                const ok = await confirmar('Borrar reseña', `¿Seguro que quieres borrar ${deQuien}? Esto no se puede deshacer.`, 'Sí, borrar');
                 if (!ok) return;
 
-                botonCargando($btn, true, 'Eliminando...');
+                botonCargando($btn, true, 'Borrando...');
                 try {
                     await Api.delete('/resenas/' + idSeguro($btn.attr('data-id')));
-                    avisar('Reseña eliminada.', 'exito');
+                    avisar('Reseña borrada.', 'exito');
                     cargarResenas(id, idDestino);
                 } catch (error) {
                     botonCargando($btn, false);
                     avisar(error.mensaje, 'error');
                 }
             });
+
+            // Editar la mia: el formulario de abajo se llena con lo que escribi
+            $zona.find('.btn-editar-resena').on('click', () => {
+                pintarFormResena(id, idDestino, mia, true);
+                $('#form-resena')[0].scrollIntoView({ block: 'center' });
+                $('#form-resena input[name="rating"]:checked').trigger('focus');
+            });
+
+            pintarFormResena(id, idDestino, mia);
         } catch (error) {
             if (!sigueActiva(id)) return;
             mostrarError($zona, error, () => cargarResenas(id, idDestino));
         }
     }
 
-    function pintarFormResena(id, idDestino) {
+    // Formulario de resena.
+    //   - sin sesion: aviso para iniciar sesion
+    //   - ya tiene resena y no esta editando: aviso de que la puede editar o borrar
+    //   - si no: formulario para crear, o para editar si editando = true
+    function pintarFormResena(id, idDestino, mia, editando) {
         const $zona = $('#zona-form-resena');
 
         if (!Sesion.estaLogueado()) {
@@ -513,9 +538,14 @@ $(function () {
             return;
         }
 
+        if (mia && !editando) {
+            $zona.html('<p class="aviso-login">Ya escribiste una reseña de este lugar. Puedes editarla o borrarla con los botones de tu reseña.</p>');
+            return;
+        }
+
         $zona.html(`
             <form id="form-resena" class="form-tarjeta" novalidate>
-                <h3>Escribir una reseña</h3>
+                <h3>${editando ? 'Editar mi reseña' : 'Escribir una reseña'}</h3>
                 <p id="msg-resena" class="mensaje-form oculto" role="alert"></p>
 
                 <fieldset class="campo-form">
@@ -535,10 +565,21 @@ $(function () {
                     <p class="campo-error" data-error-de="comentario"></p>
                 </div>
 
-                <button type="submit" class="btn btn-primario">Publicar reseña</button>
+                <div class="acciones">
+                    <button type="submit" class="btn btn-primario">${editando ? 'Guardar cambios' : 'Publicar reseña'}</button>
+                    ${editando ? '<button type="button" id="btn-cancelar-resena" class="btn btn-secundario">Cancelar</button>' : ''}
+                </div>
             </form>`);
 
         const $form = $('#form-resena');
+
+        // Si estoy editando, lleno el formulario con lo que ya tenia
+        if (editando) {
+            $form.find(`input[name="rating"][value="${Number(mia.rating)}"]`).prop('checked', true);
+            $form.find('#comentario').val(mia.comentario || '').trigger('input');
+            $('#btn-cancelar-resena').on('click', () => pintarFormResena(id, idDestino, mia));
+        }
+
         validarEnVivo($form, Validar.resena);
 
         $form.on('submit', async function (e) {
@@ -549,26 +590,25 @@ $(function () {
             const datos = leerForm($form);
             if (!mostrarErroresForm($form, Validar.resena(datos))) return;
 
+            const cuerpo = { rating: Number(datos.rating), comentario: datos.comentario || null };
             const $btn = $form.find('button[type="submit"]');
-            botonCargando($btn, true, 'Publicando...');
+            botonCargando($btn, true, editando ? 'Guardando...' : 'Publicando...');
             try {
-                await Api.post('/resenas', {
-                    id_destino: idDestino,
-                    rating: Number(datos.rating),
-                    comentario: datos.comentario || null
-                });
-                avisar('Reseña publicada.', 'exito');
-                $form[0].reset();
-                $form.data('intentado', false);
-                $form.find('.contador-chars').text('0/500');
+                if (editando) {
+                    await Api.put('/resenas/' + idSeguro(mia.id_resena), cuerpo);
+                    avisar('Reseña actualizada.', 'exito');
+                } else {
+                    await Api.post('/resenas', { id_destino: idDestino, ...cuerpo });
+                    avisar('Reseña publicada.', 'exito');
+                }
                 // Quito el foco de la estrella para que no se quede el cuadrito verde
                 if (document.activeElement) document.activeElement.blur();
                 cargarResenas(id, idDestino);
             } catch (error) {
+                botonCargando($btn, false);
                 mostrarErroresForm($form, erroresDeApi(error));
                 mensajeForm($('#msg-resena'), error.mensaje, 'error');
-            } finally {
-                botonCargando($btn, false);
+                if (error.status === 409) cargarResenas(id, idDestino);
             }
         });
     }

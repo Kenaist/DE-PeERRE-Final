@@ -86,6 +86,38 @@ async function main() {
   r = await llamar('GET', '/api/contacto', null, true);
   esperar('15. Admin ve los mensajes de contacto', 200, r.status);
 
+  // Resenas: una por lugar, el autor la puede editar y borrar.
+  // Creo un usuario nuevo para que no choque con resenas que ya existan.
+  const cookieAdmin = cookie;
+  const csrfAdmin = csrf;
+  const correo = `resenas${Date.now()}@example.com`;
+  await llamar('POST', '/api/auth/register', { nombre: 'Prueba Resenas', email: correo, password: 'Clave123' });
+  r = await llamar('POST', '/api/auth/login', { email: correo, password: 'Clave123' });
+  cookie = (r.headers.get('set-cookie') || '').split(';')[0];
+  csrf = r.json.csrfToken;
+
+  r = await llamar('POST', '/api/resenas', { id_destino: primero, rating: 4, comentario: 'Muy bonito' }, true);
+  esperar('16. Escribir una resena', 201, r.status);
+  const idResena = r.json && r.json.data && r.json.data.id_resena;
+
+  r = await llamar('POST', '/api/resenas', { id_destino: primero, rating: 5, comentario: 'Otra vez' }, true);
+  esperar('17. Segunda resena del mismo lugar (no se deja)', 409, r.status);
+
+  r = await llamar('PUT', `/api/resenas/${idResena}`, { rating: 5, comentario: 'Lo cambie' }, true);
+  esperar('18. Editar mi resena', 200, r.status);
+
+  const cookieUsuario = cookie;
+  const csrfUsuario = csrf;
+  cookie = cookieAdmin;
+  csrf = csrfAdmin;
+  r = await llamar('PUT', `/api/resenas/${idResena}`, { rating: 1, comentario: 'No es mia' }, true);
+  esperar('19. Otra persona no puede editarla', 403, r.status);
+
+  cookie = cookieUsuario;
+  csrf = csrfUsuario;
+  r = await llamar('DELETE', `/api/resenas/${idResena}`, null, true);
+  esperar('20. Borrar mi resena', 200, r.status);
+
   console.log(`\nResultado: ${ok} OK, ${fallos} FALLO`);
   process.exit(fallos ? 1 : 0);
 }

@@ -48,7 +48,8 @@ CREATE TABLE IF NOT EXISTS Resenas (
     id_destino INTEGER NOT NULL REFERENCES Destinos (id_destino) ON DELETE CASCADE,
     rating     INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
     comentario TEXT,
-    fecha      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    fecha      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    UNIQUE (id_usuario, id_destino)
 );
 
 -- Datos de prueba

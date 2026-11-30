@@ -528,6 +528,32 @@ h1, h2, h3 {
     color: #000;
 }
 
+/* Botones de mi resena (editar y borrar) */
+.resena-botones {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-editar-resena {
+    background: transparent;
+    color: var(--color-acento);
+    border: 1px solid var(--color-acento);
+    border-radius: 6px;
+    padding: 0.15rem 0.7rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.btn-editar-resena:hover,
+.btn-editar-resena:focus {
+    background-color: var(--color-acento);
+    color: #000;
+}
+
+.resena-mia {
+    border-color: var(--color-acento);
+}
+
 .aviso-login {
     margin-top: 1.2rem;
     padding: 0.9rem 1.1rem;

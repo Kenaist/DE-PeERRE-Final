@@ -89,6 +89,15 @@ async function poolSqlite() {
   const columnas = db.prepare('PRAGMA table_info(Usuarios)').all().map((c) => c.name);
   if (!columnas.includes('ultimo_login')) db.exec('ALTER TABLE Usuarios ADD COLUMN ultimo_login TEXT;');
 
+  // Una resena por usuario en cada destino (la API tambien lo revisa).
+  // Si alguien tenia dos del mismo lugar (de antes de esta regla), dejo la mas nueva.
+  const tieneIndice = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'UQ_Resenas_usuario_destino'").get();
+  if (!tieneIndice) {
+    db.exec(`DELETE FROM Resenas WHERE id_resena NOT IN (
+               SELECT MAX(id_resena) FROM Resenas GROUP BY id_usuario, id_destino);
+             CREATE UNIQUE INDEX UQ_Resenas_usuario_destino ON Resenas (id_usuario, id_destino);`);
+  }
+
   const pool = {
     request() {
       const params = {};
