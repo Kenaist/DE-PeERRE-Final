@@ -86,7 +86,7 @@ function imagenDe(destino) {
     const porNombre = [
         ['cabezas', 'cabezas-san-juan.jpeg'],
         ['buye', 'playa-buye.jpeg'],
-        ['jaboncillo', 'hero-fajardo.jpeg'],
+        ['jaboncillo', 'playa-jaboncillo.jpg'],
         ['adjuntas', 'adjuntas.jpeg'],
         ['ponce', 'iglesia-ponce.jpeg'],
         ['san juan', 'iglesia-ponce.jpeg'],

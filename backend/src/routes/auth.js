@@ -100,6 +100,18 @@ router.post('/login', limiteIntentos, asyncHandler(async (req, res) => {
     throw ApiError.unauthorized('Credenciales incorrectas.');
   }
 
+  // Guardo cuando fue su ultimo inicio de sesion (lo ve el admin en la pantalla Usuarios)
+  // y lo anoto en el registro del servidor.
+  try {
+    await pool.request()
+      .input('id', sql.Int, usuario.id_usuario)
+      .input('ahora', sql.DateTime2, new Date())
+      .query('UPDATE dbo.Usuarios SET ultimo_login = @ahora WHERE id_usuario = @id;');
+  } catch (e) {
+    console.warn('No se pudo guardar ultimo_login (falta correr 05_ultimo_login.sql?):', e.message);
+  }
+  console.log(`Inicio de sesion: ${usuario.email} (${usuario.rol})`);
+
   const { csrf, expira } = abrirSesion(res, usuario);
   // El JWT NO va en la respuesta, solo en la cookie HttpOnly.
   res.json({

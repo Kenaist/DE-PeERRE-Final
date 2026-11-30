@@ -85,12 +85,18 @@ async function poolSqlite() {
     console.log('Base de datos SQLite creada con los datos de prueba.');
   }
 
+  // Columna nueva (Parte 4): ultimo inicio de sesion. Si la BD ya existia, la agrego.
+  const columnas = db.prepare('PRAGMA table_info(Usuarios)').all().map((c) => c.name);
+  if (!columnas.includes('ultimo_login')) db.exec('ALTER TABLE Usuarios ADD COLUMN ultimo_login TEXT;');
+
   const pool = {
     request() {
       const params = {};
       const req = {
         input(nombre, tipo, valor) {
-          params[nombre] = typeof valor === 'boolean' ? Number(valor) : (valor === undefined ? null : valor);
+          if (typeof valor === 'boolean') valor = Number(valor);
+          if (valor instanceof Date) valor = valor.toISOString();
+          params[nombre] = valor === undefined ? null : valor;
           return req;
         },
         async query(consulta) {

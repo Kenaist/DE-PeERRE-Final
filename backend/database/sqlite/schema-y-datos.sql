@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS Usuarios (
     email          TEXT NOT NULL UNIQUE COLLATE NOCASE CHECK (length(email) <= 150),
     password_hash  TEXT NOT NULL,
     rol            TEXT NOT NULL DEFAULT 'usuario' CHECK (rol IN ('usuario', 'admin')),
-    fecha_registro TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    fecha_registro TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    ultimo_login   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS Categorias (

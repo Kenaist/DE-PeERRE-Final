@@ -25,7 +25,8 @@ $(function () {
         { patron: /^#\/editar\/(\d+)$/, vista: vistaFormulario, admin: true },
         { patron: /^#\/confirmacion$/, vista: vistaConfirmacion },
         { patron: /^#\/login$/, vista: vistaLogin },
-        { patron: /^#\/contacto$/, vista: vistaContacto }
+        { patron: /^#\/contacto$/, vista: vistaContacto },
+        { patron: /^#\/usuarios$/, vista: vistaUsuarios, admin: true }
     ];
 
     function router() {
@@ -1047,6 +1048,45 @@ $(function () {
                 botonCargando($btn, false);
             }
         });
+    }
+
+    // Usuarios (solo admin): quien esta registrado y cuando entro por ultima vez
+    async function vistaUsuarios() {
+        const id = nuevaVista();
+        $app.html(`<section class="seccion"><div class="contenedor">
+            <h1>Usuarios registrados</h1>
+            <p>Aquí salen todas las cuentas y la última vez que cada una inició sesión.</p>
+            <div id="zona-usuarios">${htmlCargando('Cargando usuarios...')}</div>
+        </div></section>`);
+
+        try {
+            const resp = await Api.get('/usuarios');
+            if (!sigueActiva(id)) return;
+            const fecha = (iso) => (iso
+                ? escapar(new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }))
+                : 'Nunca');
+            const filas = resp.data.map((u) => `
+                <tr>
+                    <td>${escapar(u.nombre)}</td>
+                    <td>${escapar(u.email)}</td>
+                    <td>${u.rol === 'admin' ? 'Administrador' : 'Usuario'}</td>
+                    <td>${fecha(u.fecha_registro)}</td>
+                    <td>${fecha(u.ultimo_login)}</td>
+                </tr>`).join('');
+            $('#zona-usuarios').html(`
+                <p>Total: ${resp.total}</p>
+                <div class="tabla-scroll">
+                    <table class="tabla-usuarios">
+                        <thead><tr>
+                            <th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Rol</th>
+                            <th scope="col">Se registró</th><th scope="col">Último inicio de sesión</th>
+                        </tr></thead>
+                        <tbody>${filas}</tbody>
+                    </table>
+                </div>`);
+        } catch (error) {
+            if (sigueActiva(id)) mostrarError($('#zona-usuarios'), error, vistaUsuarios);
+        }
     }
 
     // Otras

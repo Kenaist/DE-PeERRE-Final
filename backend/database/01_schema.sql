@@ -34,7 +34,8 @@ CREATE TABLE dbo.Usuarios (
     password_hash  NVARCHAR(255)  NOT NULL,
     rol            NVARCHAR(20)    NOT NULL CONSTRAINT DF_Usuarios_rol DEFAULT ('usuario'),
     fecha_registro DATETIME2       NOT NULL CONSTRAINT DF_Usuarios_fecha DEFAULT (SYSDATETIME()),
-    CONSTRAINT PK_Usuarios        PRIMARY KEY (id_usuario),
+    ultimo_login   DATETIME2       NULL,
+    CONSTRAINT PK_Usuarios       PRIMARY KEY (id_usuario),
     CONSTRAINT UQ_Usuarios_email  UNIQUE (email),
     CONSTRAINT CK_Usuarios_rol    CHECK (rol IN ('usuario', 'admin'))
 );

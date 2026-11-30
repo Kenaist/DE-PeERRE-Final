@@ -15,6 +15,7 @@ const destinosRoutes = require('./routes/destinos');
 const categoriasRoutes = require('./routes/categorias');
 const contactoRoutes = require('./routes/contacto');
 const resenasRoutes = require('./routes/resenas');
+const usuariosRoutes = require('./routes/usuarios');
 
 const app = express();
 
@@ -96,6 +97,7 @@ app.use('/api/destinos', destinosRoutes);
 app.use('/api/categorias', categoriasRoutes);
 app.use('/api/contacto', contactoRoutes);
 app.use('/api/resenas', resenasRoutes);
+app.use('/api/usuarios', usuariosRoutes);
 
 // El mismo servidor entrega el front-end (carpeta frontend). Asi la pagina y la
 // API quedan en el mismo dominio con un solo certificado HTTPS.
