@@ -1,0 +1,19 @@
+# El plan gratis de Azure (F1) apaga la pagina si nadie entra en unos 20 minutos
+# y la primera visita tarda casi un minuto en despertarla. Este workflow de GitHub
+# visita la pagina cada 10 minutos para que siempre este lista.
+name: Mantener la pagina activa
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  visitar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Visitar /api/health
+        run: curl --silent --show-error --fail --max-time 120 https://depeerre-kenai.azurewebsites.net/api/health
