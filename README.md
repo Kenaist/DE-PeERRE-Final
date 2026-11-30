@@ -20,9 +20,17 @@ porque mi cuenta de estudiante no me dejó crear SQL Server gratis.
 - `frontend`: la página
 - `docs`: el informe, el checklist de seguridad y la presentación
 
-## Cómo correrlo
+## Cómo usarla
 
-Necesitas Node.js 22.13 o más nuevo.
+No hay que instalar nada. La página ya está publicada, solo hay que abrir
+https://depeerre-kenai.azurewebsites.net en el navegador. Cualquiera puede
+crear una cuenta desde "Iniciar sesión".
+
+## Correrlo en tu computadora (opcional)
+
+Esto no hace falta para ver ni para evaluar la página. Solo es por si alguien
+quiere correr el código en su propia computadora. Necesitas Node.js 22.13 o
+más nuevo.
 
 ```
 npm install
@@ -32,10 +40,9 @@ npm start
 
 Antes de `npm start`, ponle un valor largo a `JWT_SECRET` en el `.env`.
 Después abre http://localhost:3000. La base de datos se crea sola con datos
-de prueba.
-
-Las contraseñas de prueba están en `backend/database/02_seed.sql` y solo
-sirven en tu computadora. La página publicada usa otras.
+de prueba, y las contraseñas de prueba están en
+`backend/database/02_seed.sql`. Esas solo sirven en tu computadora, la página
+publicada usa otras.
 
 ## Seguridad
 
@@ -48,12 +55,18 @@ El detalle está en el checklist de seguridad, en `docs`.
 
 ## Pruebas
 
-Con el servidor prendido:
+Las pruebas también se pueden correr contra la página publicada, sin
+instalar la base de datos (solo hace falta el `npm install`). Antes hay que
+poner la contraseña del admin de la página publicada:
 
 ```
-npm run test:api
-npm run test:seguridad
+$env:ADMIN_PASSWORD="..."
+node backend/tests/test-api.js https://depeerre-kenai.azurewebsites.net
+node backend/tests/test-seguridad.js https://depeerre-kenai.azurewebsites.net
 ```
+
+Si lo estás corriendo en tu computadora, con el servidor prendido usa
+`npm run test:api` y `npm run test:seguridad`.
 
 ## Licencia
 
