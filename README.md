@@ -6,6 +6,8 @@ destinos. Es mi proyecto final de COMP2051 en la Inter de Ponce.
 
 Página publicada: https://depeerre-kenai.azurewebsites.net
 
+Repositorio: https://github.com/Kenaist/DE-PeERRE-Final
+
 Autor: Kenai R. Caraballo Oliveras
 
 ## Cómo está hecho
