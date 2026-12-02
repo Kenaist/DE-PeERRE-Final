@@ -1,3 +1,0 @@
-﻿OK     10. Muchos intentos de login -> 429  (ultimo status 429)
-
-Resultado: 27 OK, 0 FALLO
