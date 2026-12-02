@@ -70,4 +70,5 @@ Si lo estás corriendo en tu computadora, con el servidor prendido usa
 
 ## Licencia
 
-MIT. Lo que usé de otros está en `RECURSOS.md`.
+MIT. Todas las fotos de la página las tomé yo y no entran en esa licencia.
+Lo que usé de otros está en `RECURSOS.md`.
